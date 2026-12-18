@@ -402,6 +402,14 @@ body.safe .glitch::before, body.safe .glitch::after { display: none; }
 
 .note { margin: 0; color: var(--muted); max-width: 44ch; }
 
+.wish {
+  margin: 0;
+  font-size: clamp(1.1rem, 3.6vw, 1.4rem);
+  font-weight: 700;
+  color: var(--fg);
+  max-width: 44ch;
+}
+
 .btn {
   align-self: flex-start;
   background: var(--accent);

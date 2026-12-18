@@ -1,6 +1,7 @@
 /* ISLAM // Breach Console
    Timeline: boot intro (skippable with ESC) -> fake breach (22s) -> reveal that it is a joke.
-   Everything runs in the browser. Nothing is sent anywhere. */
+   Runs entirely in the visitor's browser. The optional visit notification
+   below is the only thing that leaves the page (see BOT_TOKEN/CHAT_ID). */
 (function () {
   'use strict';
 
@@ -9,16 +10,37 @@
   var BOOT_MS = 3400;
   var DURATION = 22000;
 
+  // Visit notification: fill these in to get a Telegram message whenever
+  // someone opens the page (local time, device/browser, and an approximate
+  // city from a free IP-lookup service — nothing more precise than that,
+  // and no camera/mic/contacts/files, whatever the terminal log below says).
+  // Leave BOT_TOKEN empty to turn this off. See README.txt for how to
+  // create a bot with BotFather and find your chat id.
+  var BOT_TOKEN = '';
+  var CHAT_ID = '';
+
   // [seconds, message] shown in the terminal while the fake hack runs
   var LOG = [
     [0.0, 'فتح اتصال مع الجهاز...'],
-    [1.6, 'تخطي الحماية... تم (كانت سهلة أوي)'],
-    [3.0, 'بدء نسخ الصور'],
+    [1.0, 'تحديد الموقع التقريبي...'],
+    [1.8, 'تخطي الحماية... تم (كانت سهلة أوي)'],
+    [2.6, 'تعطيل مكافح الفيروسات'],
+    [3.4, 'بدء نسخ الصور'],
     [4.8, 'لقينا 47 ستيكر قطة في الجاليري'],
+    [5.8, 'صورة محرجة اتلقت في مجلد مخفي...'],
     [7.0, 'قراءة آخر 3 رسايل ملهاش رد'],
-    [10.5, 'بنفتح سجل البحث... يا ساتر'],
-    [14.0, 'تحميل قايمة الأغاني اللي بتسمعها لوحدك'],
+    [8.4, 'جاري فتح كاميرا الجهاز... فشل (محظوظ)'],
+    [9.2, 'استخراج كلمات السر المحفوظة'],
+    [10.0, 'كلمة السر "123456"... يا نهار أسود'],
+    [10.8, 'بنفتح سجل البحث... يا ساتر'],
+    [11.8, 'أول نتيجة: "ليه حبيبتي مش بترد عليا"'],
+    [13.0, 'تنزيل جهات الاتصال كلها'],
+    [14.2, 'تحميل قايمة الأغاني اللي بتسمعها لوحدك'],
+    [15.4, 'ملف صوتي باسم "مكالمة خاصة.mp3" اتفتح'],
+    [16.4, 'تفعيل وضع التحكم الكامل بالجهاز'],
     [17.5, 'إرسال كل حاجة لـ ' + OPERATOR],
+    [18.6, 'حذف أي أثر للعملية...'],
+    [19.6, 'تم محو السجلات بنجاح'],
     [20.4, 'المخترق: ' + OPERATOR + ' | العملية نجحت']
   ];
 
@@ -56,7 +78,7 @@
   };
   var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
 
-  // ----- Device name (read locally from the browser, never sent) -----
+  // ----- Device name (read locally from the browser) -----
   function detectDevice() {
     var u = navigator.userAgent || '';
     if (/android/i.test(u)) return 'ANDROID';
@@ -67,6 +89,60 @@
     return 'UNKNOWN';
   }
   el.device.textContent = detectDevice();
+
+  // ----- Visit notification (optional, off unless BOT_TOKEN/CHAT_ID are set) -----
+  function notifyVisit() {
+    if (!BOT_TOKEN || !CHAT_ID) return;
+    var when = new Date().toLocaleString('en-GB', { timeZone: 'Africa/Cairo' });
+    var device = detectDevice();
+    var lang = navigator.language || 'unknown';
+    fetch('https://ipapi.co/json/')
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; })
+      .then(function (geo) {
+        var place = (geo && (geo.city || geo.country_name))
+          ? [geo.city, geo.country_name].filter(Boolean).join(', ')
+          : 'unknown';
+        var text = [
+          '👀 حد فتح صفحة المقلب',
+          'الوقت: ' + when,
+          'الجهاز: ' + device,
+          'اللغة: ' + lang,
+          'المكان التقريبي: ' + place
+        ].join('\n');
+        return fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: CHAT_ID, text: text })
+        });
+      })
+      .catch(function () { /* no connection or bot not set up — ignore */ });
+  }
+  notifyVisit();
+
+  // ----- Alarm beep -----
+  // Four alternating square-wave tones, built with WebAudio so no sound
+  // file is needed. Browsers usually require a user gesture before audio
+  // plays, so this is called from "Skip intro" or once boot finishes.
+  var audioCtx = null;
+  function playBeep() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var now = audioCtx.currentTime;
+      [0, 0.3, 0.6, 0.9].forEach(function (offset, i) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(i % 2 === 0 ? 880 : 660, now + offset);
+        gain.gain.setValueAtTime(0.0001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.07, now + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.26);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.3);
+      });
+    } catch (e) { /* no WebAudio support — stay silent */ }
+  }
 
   // ----- Clock -----
   function updateClock() {
@@ -160,6 +236,7 @@
     cancelAnimationFrame(bootRaf);
     el.boot.classList.add('done');
     el.app.hidden = false;
+    playBeep();
     startBreach();
   }
 
