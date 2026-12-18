@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ISLAM // Breach Console</title>
+  <meta name="description" content="مقلب من إسلام: صفحة بتقول إن الجهاز اتهكر وبعدين بتكشف إنها هزار.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Rajdhani:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="fx fx-vignette" aria-hidden="true"></div>
+  <div class="fx fx-scan" aria-hidden="true"></div>
+  <div class="fx fx-sweep" aria-hidden="true"></div>
+  <div class="siren siren-l" aria-hidden="true"></div>
+  <div class="siren siren-r" aria-hidden="true"></div>
+
+  <!-- Boot intro -->
+  <section id="boot" class="boot" aria-live="polite">
+    <div class="boot-inner" dir="ltr">
+      <p class="label">ISLAM Badrawy // SEC-OPS</p>
+      <h2 class="boot-title">Initializing breach protocol</h2>
+      <div class="boot-count"><span id="bootPct">0</span><small>%</small></div>
+      <div class="bar"><div class="fill" id="bootFill"></div></div>
+      <p class="boot-status mono" id="bootStatus">Handshaking with target device...</p>
+      <button type="button" class="ghost" id="skip">Skip intro <kbd>ESC</kbd></button>
+    </div>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <header class="top" dir="ltr">
+      <div class="brand"><span class="dot"></span>ISLAM<i>//</i>SEC-OPS</div>
+      <div class="top-right">
+        <span class="chip" id="chip">BREACH ACTIVE</span>
+        <span class="clock mono" id="clock">00:00:00</span>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- Stage 1: the fake hack -->
+      <section id="alertView">
+        <p class="label" dir="ltr">ALERT // CODE RED</p>
+        <h1 class="glitch" data-text="تم اختراق جهازك بنجاح">تم اختراق جهازك بنجاح</h1>
+        <p class="lead">كل ملفاتك بتتنسخ دلوقتي. متقفلش الصفحة.</p>
+
+        <div class="operator">
+          <span class="label" dir="ltr">OPERATOR</span>
+          <strong>"اسلام بدراوي"</strong>
+          <span class="label" dir="ltr">ACCESS LEVEL // ROOT</span>
+        </div>
+
+        <div class="strip" dir="ltr">
+          <div><span class="label">DEVICE</span><b id="device">UNKNOWN</b></div>
+          <div><span class="label">FILES COPIED</span><b id="files">0</b></div>
+          <div><span class="label">ENCRYPTION</span><b>BYPASSED</b></div>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <div class="card-head"><span class="num">01</span><span class="state mono">QUEUED</span></div>
+            <h3>الصور</h3>
+            <p class="detail">نسخ صور السيلفي اللي مش حلوة</p>
+            <div class="bar"><div class="fill"></div></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><span class="num">02</span><span class="state mono">QUEUED</span></div>
+            <h3>الرسايل</h3>
+            <p class="detail">آخر 3 رسايل ملهاش رد</p>
+            <div class="bar"><div class="fill"></div></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><span class="num">03</span><span class="state mono">QUEUED</span></div>
+            <h3>سجل البحث</h3>
+            <p class="detail">جاري التحميل... يا ساتر</p>
+            <div class="bar"><div class="fill"></div></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><span class="num">04</span><span class="state mono">QUEUED</span></div>
+            <h3>الأغاني</h3>
+            <p class="detail">قايمة الأغاني اللي بتسمعها لوحدك</p>
+            <div class="bar"><div class="fill"></div></div>
+          </article>
+        </div>
+
+        <ul class="term" id="term" aria-live="polite"></ul>
+
+        <div class="overall">
+          <div class="overall-head"><span>نسخ الملفات</span><span class="mono" id="pct" dir="ltr">0%</span></div>
+          <div class="bar big"><div class="fill" id="fill"></div></div>
+        </div>
+      </section>
+
+      <!-- Stage 2: the reveal -->
+      <section id="revealView" class="reveal" hidden>
+        <p class="label" dir="ltr">SYSTEM RESTORED // FALSE ALARM</p>
+        <h1>هزار يا صاحبي!</h1>
+        <p class="lead">جهازك سليم تمام والله. محدش دخل عليه ولا نسخ منه حاجة. ده مقلب من إسلام.</p>
+        <div class="stamp" dir="ltr">Pranked by Islam</div>
+        <p class="note">لو الصفحة دي جتلك من حد، ابعتها لواحد تاني وخد بالك منه وهو بيفتحها.</p>
+        <button type="button" class="btn" id="again">شغّل المقلب تاني</button>
+      </section>
+    </main>
+
+    <footer class="foot" dir="ltr">
+      <span>© ISLAM // FOR FUN ONLY</span>
+      <span>NO REAL HACKING HAPPENED</span>
+    </footer>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
